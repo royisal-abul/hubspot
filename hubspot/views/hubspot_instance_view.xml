@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_hubspot_instance_form" model="ir.ui.view">
+            <field name="name">hubspot.instance.form</field>
+            <field name="model">hubspot.instance</field>
+            <field name="arch" type="xml">
+                <form string="Hubspot Instance">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box" icon="fa-users">
+                            <button class="oe_stat_button" name="action_active_inactive" type="object"
+                                    invisible="active == True"
+                                    icon="fa-check-circle" help="Set as Inactive" string="Active">
+                                <field string="Active1" name="active" invisible="1"/>
+                            </button>
+                            <button class="oe_stat_button" name="action_active_inactive" type="object"
+                                    invisible="active == False"
+                                    icon="fa-check-circle" help="Set as Inactive" string="Inactive">
+                                <field string="InActive1" icon="fa-users" name="active" invisible="1"/>
+                            </button>
+                            <button name="action_test_connection" type="object" icon="fa-plug" class="oe_stat_button"
+                                    string="Test Connection"/>
+                        </div>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="hubspot_app_key" password="True"/>
+                            </group>
+                            <group>
+                                <field name="default_instance"/>
+                            </group>
+                        </group>
+                        <notebook colspan="4">
+                            <page name='hubspot_contacts' string="Contacts"
+                                  invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_contacts"/> -->
+                                    <field name="modifiedDateForContact" invisible="1"/>
+                                    <field name="hubspot_is_import_contacts"
+                                           />
+                                    <field name="all_contact" invisible="1"/>
+                                    <field name="hubspot_is_export_contacts" 
+                                           />
+
+                                </group>
+                                <group>
+                                    <button name="action_import_contacts"
+                                            invisible="hubspot_is_import_contacts == False"
+                                            class="oe_highlight" string="Import Contacts"
+                                            type="object" icon="fa-cloud-download"/>
+
+                                    <button name="action_update_contacts"
+                                            invisible="hubspot_is_import_contacts == False"
+                                            class="oe_highlight" string="Update Contacts"
+                                            type="object" icon="fa-cloud-download"/>
+                                    <button name="action_export_contacts"
+                                        invisible="hubspot_is_export_contacts == False"
+                                        class="oe_highlight" string="Export Contacts"
+                                        type="object" icon="fa-cloud-upload"/>
+                                    <button name="action_import_skip_contacts"
+                                            invisible="hubspot_is_import_contacts == False"
+                                            class="oe_highlight"
+                                            string="Import Skipped Contacts" type="object" icon="fa-cloud-download"/>
+                                </group>
+                                <group invisible="hubspot_app_key == False">
+                                    <field name="contact_field_mapping" >
+                                        <list editable="bottom">
+                                            <field name="odoo_fields" required="1"/>
+                                            <field name="hubspot_fields"
+                                                   domain="[('hubspot_instance_id','=',parent.id),('hubspot_compute', '=', False),('hubspot_readonly', '=', False),('field_type', '!=', 'calculation_equation')]"
+                                                   required="1"/>
+                                            <!-- <field name="hubspot_field_description"/> -->
+                                        </list>
+                                    </field>
+                                </group>
+                                <group invisible="hubspot_app_key == False">
+                                    <button name="action_import_contact_fields" type="object" icon="fa-cloud-download"
+                                            class="oe_highlight" string="Import Contact Fields"/>
+
+                                </group>
+                            </page>
+                            <page name='hubspot_companies' string="Companies"
+                                  invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_companies"/> -->
+                                    <field name="modifiedDateForCompany" invisible="1"/>
+                                    <field name="hubspot_is_import_company"
+                                           />
+                                    <field name="all_companies" invisible="1"/>
+                                    <field name="hubspot_is_export_company"
+                                           />
+                                </group>
+                                <group>
+                                    <button name="action_import_companies" class="oe_highlight"
+                                            invisible="hubspot_is_import_company == False"
+                                            string="Import Companies"
+                                            type="object" icon="fa-cloud-download"/>
+
+                                    <button name="action_update_companies"
+                                            invisible=" hubspot_is_import_company == False"
+                                            class="oe_highlight" string="Update Companies"
+                                            type="object" icon="fa-cloud-download"/>
+
+                                    <button name="action_export_companies" class="oe_highlight"
+                                            invisible="hubspot_is_export_company == False"
+                                            string="Export Companies"
+                                            type="object" icon="fa-cloud-upload"/>
+                                    <button name="action_import_skip_companies" class="oe_highlight"
+                                            invisible=" hubspot_is_import_company == False"
+                                            string="Import Skipped Companies" type="object" icon="fa-cloud-download"/>
+                                </group>
+                                <group invisible="hubspot_app_key == False">
+                                    <field name="company_field_mapping">
+                                        <list editable="bottom">
+                                            <field name="odoo_fields" required="1"/>
+                                            <field name="hubspot_fields"
+                                                   domain="[('hubspot_instance_id','=',parent.id),('hubspot_compute', '=', False),('hubspot_readonly', '=', False),('field_type', '!=', 'calculation_equation')]"
+                                                   required="1"/>
+                                            <!-- <field name="hubspot_field_description"/> -->
+                                        </list>
+                                    </field>
+                                </group>
+                                <group invisible="hubspot_app_key == False">
+                                    <button name="action_import_company_fields" type="object" icon="fa-cloud-download"
+                                            class="oe_highlight" string="Import Company Fields"/>
+                                </group>
+                            </page>
+                            <page name='hubspot_deals' string="Deals" invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_deals"/> -->
+                                    <field name="modifiedDateForDeals" invisible="1"/>
+                                    <field name="hubspot_is_import_deals"
+                                           />
+                                    <field name="all_deals" invisible="1"/>
+                                    <field name="hubspot_is_export_deals"
+                                          />
+                                </group>
+                                <group>
+                                    <button name="action_import_deals"
+                                            invisible=" hubspot_is_import_deals == False"
+                                            class="oe_highlight" string="Import Deals"
+                                            type="object" icon="fa-cloud-download"/>
+                                    <button name="action_export_deals"
+                                            invisible=" hubspot_is_export_deals == False"
+                                            class="oe_highlight" string="Export Deals"
+                                            type="object" icon="fa-cloud-upload"/>
+                                    <button name="action_import_skip_deals"
+                                            invisible=" hubspot_is_import_deals == False"
+                                            class="oe_highlight"
+                                            string="Import Skipped Deals" type="object" icon="fa-cloud-download"/>
+                                </group>
+                                <group invisible="hubspot_app_key == False">
+                                    <field name="deals_field_mapping" >
+                                        <list editable="bottom">
+                                            <field name="odoo_fields" required="1"/>
+                                            <field name="hubspot_fields"
+                                                   domain="[('hubspot_instance_id','=',parent.id),('hubspot_compute', '=', False),('hubspot_readonly', '=', False),('field_type', '!=', 'calculation_equation')]"
+                                                   required="1"/>
+                                            <!-- <field name="hubspot_field_description"/> -->
+                                        </list>
+                                    </field>
+                                </group>
+                                <group invisible="hubspot_app_key == False">
+                                    <button name="action_import_deals_fields" type="object" icon="fa-cloud-download"
+                                            class="oe_highlight" string="Import Deals Fields"/>
+                                </group>
+                            </page>
+                            <page name='hubspot_task' string="Task" invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_task"/> -->
+                                    <field name="modifiedDateForTask" invisible="1"/>
+                                    <field name="hubspot_is_import_task"
+                                           />
+                                    <field name="all_task" invisible="1"/>
+                                    <field name="hubspot_is_export_task"
+                                           />
+                                </group>
+                                <group>
+                                    <button name="action_import_task"
+                                            invisible=" hubspot_is_import_task == False"
+                                            class="oe_highlight" string="Import Task"
+                                            type="object" icon="fa-cloud-download"/>
+                                    <button name="action_export_task"
+                                            invisible=" hubspot_is_export_task == False"
+                                            class="oe_highlight" string="Export Task"
+                                            type="object" icon="fa-cloud-upload"/>
+                                </group>
+                            </page>
+
+                             
+
+                           
+                            
+                            <page name='hubspot_products' string="Products" invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_products"/> -->
+                                    <field name="modifiedDateForProducts" invisible="1"/>
+                                    <field name="hubspot_is_import_products"
+                                           />
+                                       
+                                </group>
+                                <group>
+                                    <button name="action_import_products" 
+                                           
+                                            invisible="hubspot_is_import_products == False"
+                                            class="oe_highlight" string="Import Products"
+                                            type="object" icon="fa-cloud-download"/>
+
+                                    
+                                </group>
+                            </page>
+
+
+                            <page name='hubspot_quotes' string="Quotes" invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_quotes"/> -->
+                                    <field name="modifiedDateForQuotes" invisible="1"/>
+                                    <field name="hubspot_is_import_quotes"
+                                           />
+                                    
+                                   
+                                   
+                                </group>
+                                <group>
+                                    <button name="action_import_quotes" 
+                                           
+                                            invisible="hubspot_is_import_quotes == False"
+                                            class="oe_highlight" string="Import Quotes"
+                                            type="object" icon="fa-cloud-download"/>
+
+                                   
+                                </group>
+                            </page>
+                            <page string="Logs" invisible="active == False">
+                            <notebook>
+                            
+                                <page name='hubspot_log_call' string=" Log Calls" invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_calls"/> -->
+                                    <field name="modifiedDateForCall" invisible="1"/>
+                                    <field name="hubspot_is_import_calls"
+                                           />
+                                    <field name="all_call" invisible="1"/>
+                                    
+                                </group>
+                                <group>
+                                    <button name="action_import_call"
+                                            invisible=" hubspot_is_import_calls == False"
+                                            class="oe_highlight" string="Import Log Calls"
+                                            type="object" icon="fa-cloud-download"/>
+                                    
+                                </group>
+                            </page>
+                            
+                              <page name='hubspot_note' string="Note" invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_notes"/> -->
+                                    <field name="modifiedDateForNotes" invisible="1"/>
+                                    <field name="hubspot_is_import_notes"
+                                           />
+                                    <field name="all_notes" invisible="1"/>
+                                    <field name="hubspot_is_export_notes"
+                                           />
+                                </group>
+                                <group>
+                                    <button name="action_import_notes"
+                                            invisible=" hubspot_is_import_notes == False"
+                                            class="oe_highlight" string="Import Note"
+                                            type="object" icon="fa-cloud-download"/>
+                                    <button name="action_export_notes"
+                                            invisible=" hubspot_is_export_notes == False"
+                                            class="oe_highlight" string="Export Note"
+                                            type="object" icon="fa-cloud-upload"/>
+                                    <button name="action_import_skip_notes"
+                                            invisible=" hubspot_is_import_notes == False"
+                                            class="oe_highlight" string="Import Skipped Note"
+                                            type="object" icon="fa-cloud-download"/>
+                                </group>
+                            </page>
+                            <page name='hubspot_emails' string="Emails" invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_email"/> -->
+                                    <field name="modifiedDateForEmail" invisible="1"/>
+                                    <field name="hubspot_is_import_email"
+                                          />
+                                    <field name="all_email" invisible="1"/>
+                                    <field name="hubspot_is_export_email"
+                                           />
+                                </group>
+                                <group>
+                                    <button name="action_import_email"
+                                            invisible="hubspot_is_import_email == False"
+                                            class="oe_highlight" string="Import Email"
+                                            type="object" icon="fa-cloud-download"/>
+                                    <button name="action_export_email"
+                                            invisible=" hubspot_is_export_email == False"
+                                            class="oe_highlight" string="Export Email"
+                                            type="object" icon="fa-cloud-upload"/>
+                                </group>
+                            </page>
+                           <page name='hubspot_logger_meeting' string="Log meeting"
+                                  invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_log_meeting"/> -->
+                                    <field name="modifiedDateForlogmeeting" invisible="1"/>
+                                    <field name="hubspot_is_import_log_meeting"
+                                           />
+                                    <field name="all_log_meeting" invisible="1"/>
+                                    <field name="hubspot_is_export_log_meeting"
+                                           />
+                                </group>
+                                <group>
+                                    <button name="action_import_log_meeting"
+                                            invisible="hubspot_is_import_log_meeting == False"
+                                            class="oe_highlight" string="Import Log Meeting"
+                                            type="object" icon="fa-cloud-download"/>
+                                    <button name="action_export_log_meeting"
+                                            invisible="hubspot_is_export_log_meeting == False"
+                                            class="oe_highlight" string="Export Log Meeting"
+                                            type="object" icon="fa-cloud-upload"/>
+                                </group>
+                            </page>
+                            <page name='hubspot_log_email' string="Log Email"
+                                  invisible="active == False">
+                                <group col="4">
+                                    <!-- <field name="hubspot_sync_log_email"/> -->
+                                    <field name="modifiedDateForLogEmail" invisible="1"/>
+                                    <field name="hubspot_is_import_log_email"
+                                           />
+                                    <field name="all_log_email" invisible="1"/>
+                                    <field name="hubspot_is_export_log_email"
+                                           />
+                                </group>
+                                <group>
+                                    <button name="action_import_log_email"
+                                            invisible="hubspot_is_import_log_email == False"
+                                            class="oe_highlight" string="Import Log Email"
+                                            type="object" icon="fa-cloud-download"/>
+                                    <button name="action_export_log_email"
+                                            invisible=" hubspot_is_export_log_email == False"
+                                            class="oe_highlight" string="Export Log Email"
+                                            type="object" icon="fa-cloud-upload"/>
+                                </group>
+                            </page> 
+                        </notebook>
+                    </page>
+
+                            
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_list_hubspot_instance_list" model="ir.ui.view">
+            <field name="name">view.hubspot.instance.list11</field>
+            <field name="model">hubspot.instance</field>
+            <field name="arch" type="xml">
+                <list string="Hubspot Instance">
+                    <field name="name"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_hubspot_instance" model="ir.actions.act_window">
+            <field name="name">Hubspot Instance</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">hubspot.instance</field>
+            <field name="view_mode">list,form</field>
+        </record>
+        <menuitem name="Hubspot Instance" id="hubspot_instance_menu" groups="group_hubspot_manager"
+                  web_icon="hubspot,static/description/hubspot_menu_icon.png"/>
+        <menuitem id="menu_hubspot_instance" name="Hubspot Instance" sequence="1" parent="hubspot_instance_menu"
+                  action="action_hubspot_instance"/>
+        <menuitem id="hubspot_field_mapping" name="Hubspot Fields" sequence="3" parent="hubspot_instance_menu"
+        />
+    </data>
+</odoo>
