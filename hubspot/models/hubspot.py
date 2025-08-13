@@ -7,6 +7,7 @@ from odoo import api, fields, models, _
 import requests
 from datetime import timezone
 # from tzlocal import get_localzone
+import random
 
 
 
@@ -401,7 +402,7 @@ class ResPartner(models.Model):
                             break
             if 'associatedcompanyid' in contact_info and hubspot_instance.hubspot_is_import_company:
                 if contact_info['associatedcompanyid']['value']:
-                    companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])])
+                    companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])],limit=1)
                     if companyId:
                         vals['parent_id'] = companyId.id
                     else:
@@ -411,7 +412,7 @@ class ResPartner(models.Model):
                         AllCompanies = self.getCompaniesFromHubspot(hubspot_instance, contact_info['associatedcompanyid']['value'])
                         self.createNewCompaniesInOdoo(AllCompanies, hubspot_instance)
                         hubspot_instance.all_companies = True
-                        companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])])
+                        companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])],limit=1)
                         if companyId:
                             vals['parent_id'] = companyId.id
 
@@ -852,7 +853,7 @@ class ResPartner(models.Model):
                             break
             if 'associatedcompanyid' in contact_info and hubspot_instance.hubspot_is_import_company:
                 if contact_info['associatedcompanyid']['value']:
-                    companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])])
+                    companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])],limit=1)
                     if companyId:
                         vals['parent_id'] = companyId.id
                     else:
@@ -862,7 +863,7 @@ class ResPartner(models.Model):
                         AllCompanies = self.getCompaniesFromHubspot(hubspot_instance, contact_info['associatedcompanyid']['value'])
                         self.createNewCompaniesInOdoo(AllCompanies, hubspot_instance)
                         hubspot_instance.all_companies = True
-                        companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])])
+                        companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])],limit=1)
                         if companyId:
                             vals['parent_id'] = companyId.id
 
@@ -1127,7 +1128,7 @@ class ResPartner(models.Model):
                             break
             if 'associatedcompanyid' in contact_info and hubspot_instance.hubspot_is_import_company:
                 if contact_info['associatedcompanyid']['value']:
-                    companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])])
+                    companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])],limit=1)
                     if companyId:
                         vals['parent_id'] = companyId.id
                     else:
@@ -1137,7 +1138,7 @@ class ResPartner(models.Model):
                         AllCompanies = self.getCompaniesFromHubspot(hubspot_instance, contact_info['associatedcompanyid']['value'])
                         self.createNewCompaniesInOdoo(AllCompanies, hubspot_instance)
                         hubspot_instance.all_companies = True
-                        companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])])
+                        companyId = self.search([('hubspot_id', '=', contact_info['associatedcompanyid']['value'])],limit=1)
                         if companyId:
                             vals['parent_id'] = companyId.id
 
@@ -2445,7 +2446,7 @@ class ResPartner(models.Model):
                                                 vals.update({'name': 'Unknown'})
                             if len(vals) > 0:
                                 company_id = self.search(['|', ('active', '=', True), ('active', '=', False), ('hubspot_id', '=', str(eachCompany['companyId'])),
-                                                          ('hubspot_instance_id', '=', hubspot_instance.id)])
+                                                          ('hubspot_instance_id', '=', hubspot_instance.id)],limit=1)
                                
                                 if not company_id:
                                     
@@ -2460,6 +2461,7 @@ class ResPartner(models.Model):
                                                 hubspot_company_id = self.with_context({'from_hubspot': True}).create(vals)
                                                 logger.info("Created New Company Into Odoo1 ----------- " + str(hubspot_company_id.id))
                                                 hubspot_company_id = vals['hubspot_id']
+
 
                                                 try:
                                                         
@@ -3183,8 +3185,22 @@ class ResPartner(models.Model):
         # Hubspot Owner Information
         try:
             response_get_user_by_id = hubspot_instance._send_get_request('/crm/v3/owners/' + str(owner_id))
+            if not response_get_user_by_id:
+                warning_msg = f"Empty or None response for HubSpot owner ID {owner_id}. Skipping owner import."
+                logger.warning(warning_msg)
+                self.env['hubspot.logger'].create_log_message('Import Users', warning_msg)
+                return False
             
-            json_response_get_user_by_id = json.loads(response_get_user_by_id)
+
+            try:
+                json_response_get_user_by_id = json.loads(response_get_user_by_id)
+            except json.JSONDecodeError as e:
+                warning_msg = f"Invalid JSON for HubSpot owner ID {owner_id}. Error: {str(e)}"
+                logger.warning(warning_msg)
+                self.env['hubspot.logger'].create_log_message('Import Users', warning_msg)
+                return False
+            
+            # json_response_get_user_by_id = json.loads(response_get_user_by_id)
             res_user_id = self.createNewUserInOdoo(json_response_get_user_by_id, hubspot_instance)
             # self.syncAllUsers(hubspot_instance)
             # search_user = self.search(
@@ -3197,9 +3213,56 @@ class ResPartner(models.Model):
             error_message = 'Error while importing hubspot users in odoo Id: %s\n Hubspot response %s' % (owner_id, str(ex))
             self.env['hubspot.logger'].create_log_message('Import Users', error_message)
             logger.exception("Could not get owner details from hubspot : %s " % ex)
-            hubspot_instance._raise_user_error(ex)
+            # hubspot_instance._raise_user_error(ex)
 
         return False
+
+
+    # def getOwnerDetailsFromHubspot(self, owner_id, hubspot_instance):
+    #     '''
+    #     Args:
+    #         @param owner_id: hubspot owner id used to update or add in user
+    #     Returns:
+    #         @return: return user if available with same email or create new one
+    #     '''
+    #     logger.info(f"Getting Owner Details from HubSpot for ID {owner_id}")
+    #     try:
+            
+    #         endpoint = f"/crm/v3/owners/{owner_id}?archived=true"
+    #         response_get_user_by_id = hubspot_instance._send_get_request(endpoint)
+    #         print("+++++++++++response_get_user_by_id======",response_get_user_by_id)
+
+    #         if not response_get_user_by_id or 'Not Found' in response_get_user_by_id:
+    #             warning_msg = f"Owner ID {owner_id} not found or is deleted in HubSpot."
+    #             logger.warning(warning_msg)
+    #             self.env['hubspot.logger'].create_log_message('Import Users', warning_msg)
+    #             return False
+
+    #         try:
+    #             json_response_get_user_by_id = json.loads(response_get_user_by_id)
+    #             print("++++++++++=json_response",json_response_get_user_by_id)
+    #         except json.JSONDecodeError as e:
+    #             warning_msg = f"Invalid JSON for HubSpot owner ID {owner_id}. Error: {str(e)}"
+    #             logger.warning(warning_msg)
+    #             self.env['hubspot.logger'].create_log_message('Import Users', warning_msg)
+    #             return False
+
+    #         # Create or update the user in Odoo
+    #         res_user_id = self.createNewUserInOdoo(json_response_get_user_by_id, hubspot_instance)
+
+    #         message = f"Created/updated user from HubSpot owner ID {owner_id}"
+    #         self.env['hubspot.logger'].create_log_message('Import Users', message)
+    #         logger.info(message)
+    #         return res_user_id
+
+    #     except Exception as ex:
+    #         error_message = f"Error while importing HubSpot owner ID {owner_id}\nHubSpot response: {str(ex)}"
+    #         self.env['hubspot.logger'].create_log_message('Import Users', error_message)
+    #         logger.exception("Could not get owner details from HubSpot: %s", ex)
+    #         # hubspot_instance._raise_user_error(ex)
+    #         return False
+
+        
 
     def createNewUserInOdoo(self, hubspot_dict, hubspot_instance):
         try:

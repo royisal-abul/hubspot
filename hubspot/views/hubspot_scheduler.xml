@@ -23,7 +23,7 @@
 			<field name="interval_type">hours</field>
 			<!-- <field name="numbercall">-1</field> -->
 			<!-- <field name="doall" eval="False" /> -->
-			<field name="active" eval="	True" />
+			<field name="active" eval="True"/>
 		</record>
 
 		<record id="import_contacts_to_queue" model="ir.cron">
